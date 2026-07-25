@@ -2,7 +2,7 @@
 <html>
 <head>
 <base target="_top">
-<title>Hitung Cepat- Perkalian</title>
+<title>Hitung Cepat - Pengurangan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
     /* ===== SEMUA CSS SAMA SEPERTI SEBELUMNYA ===== */
@@ -445,7 +445,7 @@
 </head>
 <body>
     <div class="container" id="main-container">
-        <h1>PERKALIAN CEPAT</h1>
+        <h1>PENGURANGAN CEPAT</h1>
         <h2>Berhitung cepat, Anda lebih hebat!</h2>
 
         <!-- Status Koneksi -->
@@ -491,7 +491,7 @@
                 
                 <div class="game-panel">
                     <div class="question-area">
-                        <p class="question"><span id="number1"></span> x <span id="number2"></span> = </p>
+                        <p class="question"><span id="number1"></span> - <span id="number2"></span> = </p>
                         <input type="text" id="playerAnswer" placeholder="Jawaban Anda" readonly>
                     </div>
 
@@ -543,7 +543,7 @@
         // [PENTING] URL Web App Google Apps Script
         // GANTI DENGAN URL WEB APP ANDA SETELAH DEPLOY
         // ================================================================
-        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwTM1HwJgXOGnoHFKTDaFMfS_c464By5jNMNv-kErKQFH6tDeHBU4WO3IoyoFCo2FNfog/exec';
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw9TgvJCmi72fBMou05mkgU8ZtLDXkIa348Ug_0a2PdDYeI40QN4JBAe5Xz4Bf5C27e/exec';
 
         // ================================================================
         // FUNGSI JSONP - Cara paling reliable untuk mengatasi CORS
@@ -660,8 +660,8 @@
             return jsonpRequest('preloadAllLevelsData', {});
         }
 
-        function getMultiplicationData(level) {
-            return jsonpRequest('getMultiplicationData', { level: level });
+        function getSubtractionData(level) {
+            return jsonpRequest('getSubtractionData', { level: level });
         }
 
         function getUserProgress(name, school) {
@@ -714,7 +714,7 @@
         const FIXED_GAME_DURATION = 90;
         let timeLeft = FIXED_GAME_DURATION;
         let currentQuestion = { num1: 0, num2: 0 };
-        let allMultiplicationData = [];
+        let allSubtractionData = [];
         let gameStartTime;
         let currentQuestionIndex = 0;
         let highestUnlockedLevel = 0;
@@ -850,21 +850,21 @@
         // FUNGSI FETCH SPREADSHEET DATA
         // ================================================================
         function fetchSpreadsheetDataFromAppsScript(level) {
-            allMultiplicationData = [];
+            allSubtractionData = [];
             feedbackDisplay.textContent = 'Memuat soal...';
             submitAnswerButton.disabled = true;
 
-            getMultiplicationData(level)
+            getSubtractionData(level)
                 .then(data => {
-                    allMultiplicationData = data;
+                    allSubtractionData = data;
                     submitAnswerButton.disabled = false;
 
-                    if (allMultiplicationData.length === 0) {
-                        feedbackDisplay.textContent = 'Tidak ada data perkalian untuk level ini.';
+                    if (allSubtractionData.length === 0) {
+                        feedbackDisplay.textContent = 'Tidak ada data pengurangan untuk level ini.';
                         return;
                     }
 
-                    console.log(`Data Level ${level} dimuat:`, allMultiplicationData.length, 'soal');
+                    console.log(`Data Level ${level} dimuat:`, allSubtractionData.length, 'soal');
                     currentQuestionIndex = 0;
                     loadNewQuestion();
                     startTimer();
@@ -906,8 +906,8 @@
 
             // Coba gunakan data preload
             if (preloadedData[selectedLevel] && preloadedData[selectedLevel].length > 0) {
-                allMultiplicationData = preloadedData[selectedLevel];
-                console.log(`Menggunakan data preload Level ${selectedLevel}:`, allMultiplicationData.length + ' soal');
+                allSubtractionData = preloadedData[selectedLevel];
+                console.log(`Menggunakan data preload Level ${selectedLevel}:`, allSubtractionData.length + ' soal');
                 currentQuestionIndex = 0;
                 loadNewQuestion();
                 startTimer();
@@ -957,17 +957,17 @@
         // FUNGSI GAME
         // ================================================================
         function loadNewQuestion() {
-            if (allMultiplicationData.length === 0) {
+            if (allSubtractionData.length === 0) {
                 showFeedback('Tidak ada soal.', false);
                 return;
             }
-            if (currentQuestionIndex >= allMultiplicationData.length) {
+            if (currentQuestionIndex >= allSubtractionData.length) {
                 showFeedback('Semua soal telah selesai! Mengakhiri game.', true);
                 setTimeout(endGame, 1500);
                 return;
             }
 
-            const selectedPair = allMultiplicationData[currentQuestionIndex];
+            const selectedPair = allSubtractionData[currentQuestionIndex];
             currentQuestion.num1 = selectedPair[0];
             currentQuestion.num2 = selectedPair[1];
 
@@ -1001,7 +1001,7 @@
             showFeedback('Memeriksa...', true);
 
             setTimeout(() => {
-                const correctAnswer = currentQuestion.num1 * currentQuestion.num2;
+                const correctAnswer = currentQuestion.num1 - currentQuestion.num2;
                 const isCorrect = (userAnswerFloat == correctAnswer);
 
                 if (isCorrect) {
